@@ -1,9 +1,7 @@
-# 🦁 Sheru Bhai Run – The Royal Chase Begins!
-<p align="center">
-  <img src="assets/sheru-bhai-run-poster.png"
-       alt="Sheru Bhai Run - The Royal Chase Begins"
-       width="100%">
+ <p align="center">
+  <img src="https://raw.githubusercontent.com/deyzorainfotech/Sherubhairun/main/src/assests/sheru-bhai-run-poster.png.png" alt="Sheru Bhai Run - The Royal Chase Begins" width="100%">
 </p>
+# 🦁 Sheru Bhai Run – The Royal Chase Begins!
 
 A colorful, fast-paced **3D endless runner browser game** featuring Sheru Bhai, a royal lion on a mission to recover his stolen golden crown!
 
