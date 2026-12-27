@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>Sheru Bhai Run</title>
+    <meta name="description" content="Chase the mischievous Lomdi across a sunlit mountain kingdom in this vibrant 3D endless runner starring Sheru Bhai." />
+    <meta property="og:title" content="Sheru Bhai Run" />
+    <meta property="og:description" content="Chase the mischievous Lomdi across a sunlit mountain kingdom in this vibrant 3D endless runner starring Sheru Bhai." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="game-root" class="game-root">
+      <div id="canvas-container" class="canvas-container" aria-label="Sheru Bhai Run 3D Game"></div>
+      <div id="speed-lines" class="speed-lines hidden" aria-hidden="true"></div>
+
+      <!-- Styled fallback when WebGL or CDN fails -->
+      <div id="fallback-banner" class="fallback-banner hidden" role="alert">
+        <div class="fallback-card">
+          <h1>Sheru Bhai Run</h1>
+          <p id="fallback-message">3D graphics could not start. Please enable WebGL and check your internet connection, then reload.</p>
+          <button id="btn-fallback-reload" class="btn btn-primary" type="button">Reload Game</button>
+        </div>
+      </div>
+
+      <!-- Gameplay HUD -->
+      <div id="hud" class="hud hidden" aria-live="polite">
+        <div class="hud-top">
+          <div class="hud-left">
+            <div class="hud-stat">
+              <span class="hud-label">Score</span>
+              <span id="hud-score" class="hud-value tabular">0</span>
+            </div>
+            <div class="hud-stat hud-stat-secondary">
+              <span class="hud-label">Best</span>
+              <span id="hud-best" class="hud-value tabular">0</span>
+            </div>
+          </div>
+
+          <div class="hud-right">
+            <div class="hud-stat">
+              <span class="hud-label">Coins</span>
+              <span id="hud-coins" class="hud-value hud-gold tabular">
+                <svg class="coin-glyph" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10" fill="#FBBF24" stroke="#B45309" stroke-width="2" />
+                  <circle cx="12" cy="12" r="6.5" fill="#FDE68A" />
+                  <path d="M8.5 14L9.6 9.5L12 11.4L14.4 9.5L15.5 14Z" fill="#B45309" />
+                </svg>
+                <span id="hud-coins-num">0</span>
+              </span>
+            </div>
+            <div class="hud-stat hud-stat-secondary">
+              <span class="hud-label">Distance</span>
+              <span id="hud-distance" class="hud-value tabular">0m</span>
+            </div>
+            <button id="btn-pause" class="icon-btn" type="button" aria-label="Pause Game" title="Pause (P)">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <rect x="6" y="5" width="4.2" height="14" rx="1.4" />
+                <rect x="13.8" y="5" width="4.2" height="14" rx="1.4" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Active power-up timers -->
+        <div id="powerup-bar" class="powerup-bar"></div>
+      </div>
+
+      <!-- Animated Hindi comic speech bubbles -->
+      <div id="dialogue-layer" class="dialogue-layer" aria-live="polite">
+        <div id="bubble-fox" class="speech-bubble speech-fox hidden">
+          <span class="speech-speaker">Lomdi</span>
+          <p id="bubble-fox-text" class="speech-text"></p>
+        </div>
+        <div id="bubble-sheru" class="speech-bubble speech-sheru hidden">
+          <span class="speech-speaker">Sheru Bhai</span>
+          <p id="bubble-sheru-text" class="speech-text"></p>
+        </div>
+      </div>
+
+      <!-- Speed boost / new record subtle floating banner -->
+      <div id="toast-banner" class="toast-banner hidden"></div>
+
+      <!-- Optional visible touch controls -->
+      <div id="touch-controls" class="touch-controls hidden" aria-label="Touch Controls">
+        <button id="tc-left" class="tc-btn" type="button" aria-label="Move Left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div class="tc-mid">
+          <button id="tc-up" class="tc-btn" type="button" aria-label="Jump">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>
+          </button>
+          <button id="tc-down" class="tc-btn" type="button" aria-label="Slide">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+        </div>
+        <button id="tc-right" class="tc-btn" type="button" aria-label="Move Right">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+      </div>
+
+      <!-- Main Menu Overlay -->
+      <div id="screen-menu" class="screen-overlay screen-menu">
+        <div class="menu-top-bar">
+          <div class="menu-stats">
+            <span>Best <strong id="menu-best" class="tabular">0</strong></span>
+            <span class="sep" aria-hidden="true">/</span>
+            <span>Coins <strong id="menu-coins" class="tabular">0</strong></span>
+          </div>
+          <div class="menu-top-actions">
+            <button id="btn-menu-sound" class="icon-btn" type="button" aria-label="Toggle Sound" title="Toggle Sound"></button>
+            <button id="btn-menu-settings" class="icon-btn" type="button" aria-label="Settings" title="Settings">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="3.2" />
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="menu-hero">
+          <div class="logo-lockup">
+            <svg class="logo-crown" viewBox="0 0 64 40" aria-hidden="true">
+              <path d="M8 32L4 10L20 20L32 4L44 20L60 10L56 32Z" fill="#FBBF24" stroke="#78350F" stroke-width="3" stroke-linejoin="round" />
+              <rect x="8" y="30" width="48" height="7" rx="3" fill="#F59E0B" stroke="#78350F" stroke-width="2.5" />
+              <circle cx="32" cy="18" r="4" fill="#EF4444" stroke="#78350F" stroke-width="1.5" />
+              <circle cx="18" cy="24" r="2.8" fill="#10B981" />
+              <circle cx="46" cy="24" r="2.8" fill="#3B82F6" />
+            </svg>
+            <h1 class="game-title">Sheru Bhai Run</h1>
+            <p class="game-subtitle">Win back the royal crown from Lomdi</p>
+          </div>
+        </div>
+
+        <div class="menu-bottom">
+          <button id="btn-play" class="btn btn-play" type="button">Play</button>
+          <div class="menu-links">
+            <button id="btn-howto" class="btn btn-secondary" type="button">How to Play</button>
+            <button id="btn-open-settings" class="btn btn-secondary" type="button">Sound &amp; Quality</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- How to Play Modal -->
+      <div id="screen-howto" class="screen-overlay screen-modal hidden" role="dialog" aria-modal="true" aria-labelledby="howto-title">
+        <div class="modal-card">
+          <h2 id="howto-title" class="modal-title">How to Play</h2>
+          <p class="modal-lead">Lomdi stole Sheru Bhai's golden crown. Sprint down the mountain road, grab every coin, and dodge the kingdom's traps.</p>
+          <div class="controls-grid">
+            <div class="control-row"><span class="control-key">Left / Right</span><span>A / D, Arrow Keys, or Swipe</span></div>
+            <div class="control-row"><span class="control-key">Jump</span><span>W, Up Arrow, Space, or Swipe Up</span></div>
+            <div class="control-row"><span class="control-key">Slide</span><span>S, Down Arrow, or Swipe Down</span></div>
+            <div class="control-row"><span class="control-key">Pause</span><span>Escape or P</span></div>
+          </div>
+          <div class="powerup-guide">
+            <div class="pg-item"><strong class="pg-magnet">Magnet</strong><span>Pulls nearby coins for 10s</span></div>
+            <div class="pg-item"><strong class="pg-shield">Shield</strong><span>Blocks one hard crash</span></div>
+            <div class="pg-item"><strong class="pg-boost">Boost</strong><span>Super speed &amp; smash traps</span></div>
+            <div class="pg-item"><strong class="pg-double">2x Coins</strong><span>Doubles coin pickups for 10s</span></div>
+          </div>
+          <button id="btn-howto-close" class="btn btn-primary modal-cta" type="button">Got It</button>
+        </div>
+      </div>
+
+      <!-- Settings Modal -->
+      <div id="screen-settings" class="screen-overlay screen-modal hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+        <div class="modal-card">
+          <h2 id="settings-title" class="modal-title">Settings</h2>
+          <div class="setting-list">
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Music</div>
+                <div class="setting-desc">Desi mountain beat</div>
+              </div>
+              <button id="toggle-music" class="toggle-btn" type="button" aria-pressed="true">On</button>
+            </div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Sound Effects</div>
+                <div class="setting-desc">Coins, jumps, splashes &amp; voice pops</div>
+              </div>
+              <button id="toggle-sfx" class="toggle-btn" type="button" aria-pressed="true">On</button>
+            </div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Touch Buttons</div>
+                <div class="setting-desc">Show on-screen arrow controls</div>
+              </div>
+              <button id="toggle-touch" class="toggle-btn" type="button" aria-pressed="false">Off</button>
+            </div>
+            <div class="setting-row setting-col">
+              <div class="setting-label">Graphics Quality</div>
+              <div id="quality-segment" class="segmented" role="group" aria-label="Graphics Quality">
+                <button type="button" data-quality="low">Low</button>
+                <button type="button" data-quality="medium">Medium</button>
+                <button type="button" data-quality="high">High</button>
+              </div>
+            </div>
+          </div>
+          <button id="btn-settings-close" class="btn btn-primary modal-cta" type="button">Done</button>
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div id="screen-pause" class="screen-overlay screen-modal hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+        <div class="modal-card modal-compact">
+          <h2 id="pause-title" class="modal-title">Paused</h2>
+          <div class="modal-actions">
+            <button id="btn-resume" class="btn btn-play" type="button">Resume</button>
+            <button id="btn-pause-restart" class="btn btn-secondary" type="button">Restart</button>
+            <button id="btn-pause-sound" class="btn btn-secondary" type="button">Sound: On</button>
+            <button id="btn-pause-menu" class="btn btn-ghost" type="button">Main Menu</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Over Overlay -->
+      <div id="screen-gameover" class="screen-overlay screen-modal hidden" role="dialog" aria-modal="true" aria-labelledby="gameover-title">
+        <div class="modal-card modal-gameover">
+          <div id="new-record-banner" class="record-banner hidden">New Record!</div>
+          <h2 id="gameover-title" class="modal-title">Run Over</h2>
+          <p id="gameover-dialogue" class="gameover-quote"></p>
+
+          <div class="summary-grid">
+            <div class="summary-cell">
+              <span class="summary-label">Score</span>
+              <span id="go-score" class="summary-value tabular">0</span>
+            </div>
+            <div class="summary-cell">
+              <span class="summary-label">Best</span>
+              <span id="go-best" class="summary-value tabular">0</span>
+            </div>
+            <div class="summary-cell">
+              <span class="summary-label">Distance</span>
+              <span id="go-distance" class="summary-value tabular">0m</span>
+            </div>
+            <div class="summary-cell">
+              <span class="summary-label">Coins</span>
+              <span id="go-coins" class="summary-value hud-gold tabular">0</span>
+            </div>
+          </div>
+
+          <div class="modal-actions">
+            <button id="btn-play-again" class="btn btn-play" type="button">Play Again</button>
+            <button id="btn-go-menu" class="btn btn-secondary" type="button">Main Menu</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="./game.js"></script>
+    <script>
+      window.addEventListener('error', function (ev) {
+        if (ev.target && ev.target.tagName === 'SCRIPT') {
+          var b = document.getElementById('fallback-banner');
+          var m = document.getElementById('fallback-message');
+          if (b && m) {
+            m.textContent = 'Could not load 3D engine from CDN. Please check your internet connection and reload.';
+            b.classList.remove('hidden');
+          }
+        }
+      }, true);
+    </script>
+  </body>
+</html>
